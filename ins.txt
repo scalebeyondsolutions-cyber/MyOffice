@@ -1,0 +1,119 @@
+Create a project "MyOffice" on react js, node js and mysql. hosted in vercel and tidb.
+
+while logging in, it should land on dashboard with sidebar (toggle button to minimise and miaximise the sidebar.
+
+by default it should be in minimised state) and navbar at top with Logo(size : height =20px width = 20px , round shape) {company name} and one side and on another side Logged in user name, Profile image (Round Shape (size : height =20px width = 20px , round shape)), notification icon, settings icon, home icon, logout icon.
+
+this is a role based sytem based on the role logged in it should load the menus.
+
+sidebar has main menu and sub menu. keep the sub menu minised once main menu clicked it should load the sub menu
+in sidebar keep  the following menus.
+System settings
+    Master Data
+    App settings
+    Roles
+    Users
+    Holidays
+    Events
+Employee
+    Add Employmee
+    Employees
+Task 
+    Assign Task  
+    My Task 
+    Reports 
+Client
+    Client
+Employee Portal 
+    My Task 
+    My Attendance
+    My Work Status 
+    Notification 
+    Company Calendar
+    Message 
+    My Salary Slip 
+
+    In roles at top keep a button Add Role and at bottom list out all roles as 
+      Role name
+      Manage Roles
+      Edit button
+
+    Once a add role is clicked it should add a new role on pop up menu. while clciking a manage role button it should 
+    load all pages to select the required pages. list out pages and seprate based on main menu and sub menu.
+    based on selected roles, for users pages should load.
+
+    Master Data is a tabel which stores some important drop down values of this app like titile, gender and values of that. In Master data it will list out all Master data with details, Master Data, Values Icon (while clicking it will load all values in pop up menu
+  Value code, value name, Sequence Order, Is Active), edit button. at top keep add Master data option 
+  
+  by default add the follwoing Master data
+	Title
+	Gender
+	Maritial Status
+	Blood Group
+	Employee Category
+	Religion
+	Designation
+	Department
+	Employment Status
+	Mode of Employment
+	Subject Type
+	Religion Values
+	Admission Status
+	Fee Category
+
+    in users list out all users in this app. as user name, role, edit button. Keep Search option by using  user name and fileter option by using roles and  pagination option for 25 records
+
+    In Holidays list out all  Holidays with details Code,  Holidays, Date, is Active, edit button
+at top keep Add  Holidays button to add new Holidays in pop up menu.
+Keep Search option by using  Holidays and pagination option for 25 records
+
+ In Events list out all  Events with details Code,  Events,From Date, To Date, is Active, edit button
+at top keep Add  Events button to add new Events in pop up menu.
+Keep Search option by using  Events and pagination option for 25 records
+
+in app settings, at details tab, keep the records as
+Company name
+Description 
+Address 
+City 
+Pincode 
+GST No 
+MSME NO 
+Logo - File Upload
+
+at configuration tab keep records as
+EMail ID 
+Email Password 
+Whatsapp Config URL 
+Instagram URL 
+
+at navbar keep the company name and logo from app settings.
+
+in employee tab keep a button at top to add new employee. and list out all employees as Employee Photo (Round Shape), EmpID, Employee Name, Designation, Department, Email Id, Edit Button.
+
+While clicking a new employee  button it should take to a page to add new employee in a page to collect the following details
+
+
+name | Employee full name.
+emp_id | Unique employee identification number.
+mobile | Mobile or phone number.
+employee_role | Application role assigned to the employee account.
+designation | Job title.
+department | Employee department.
+dob | Date of birth.
+address | Residential or mailing address.
+joining_date | Organization joining date.
+employment_type | Full Time, Probation, Part-time, or Intern.
+employment_status | Joined or Relieved.
+email | Employee login email address.
+password | Temporary or replacement password; minimum eight characters.
+image | JPG, PNG, or WebP employee photo, maximum 5 MB.
+employee_id | Hidden employee ID when editing.
+
+Education fields (edit employee, Education tab)
+Field name | Description
+employee_id | Employee receiving the education record.
+degree | Degree or qualification name.
+completion_year | Year in which the education was completed.
+percentage | Obtained percentage.
+college | College or institution name.
