@@ -8,6 +8,41 @@ const router = express.Router();
 const EMPLOYMENT_TYPES = ['Full Time', 'Probation', 'Part-time', 'Intern'];
 const EMPLOYMENT_STATUSES = ['Joined', 'Relieved'];
 
+// Dropdown list of employees marked as reporting managers
+router.get('/reporting-managers', authenticate, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      `SELECT id, emp_id, name, designation, department
+       FROM employees
+       WHERE is_reporting_manager = 1 AND employment_status = 'Joined'
+       ORDER BY name ASC`
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error('Reporting managers error:', err);
+    res.status(500).json({ error: 'Failed to load reporting managers' });
+  }
+});
+
+// Dropdown list of active users/employees for task assignment
+router.get('/user-options', authenticate, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      `SELECT u.id AS user_id, u.name, e.emp_id, e.department
+       FROM users u
+       LEFT JOIN employees e ON e.user_id = u.id
+       WHERE u.is_active = 1
+       ORDER BY u.name ASC`
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error('User options error:', err);
+    res.status(500).json({ error: 'Failed to load users list' });
+  }
+});
+
 router.get('/', authenticate, async (req, res) => {
   try {
     const search = (req.query.search || '').trim();
@@ -18,9 +53,9 @@ router.get('/', authenticate, async (req, res) => {
     const params = search ? Array(4).fill(`%${search}%`) : [];
 
     const [rows] = await pool.query(
-      `SELECT e.id, e.emp_id, e.name, e.mobile, e.employee_role, e.designation, e.department,
+      `SELECT e.id, e.user_id, e.emp_id, e.name, e.mobile, e.employee_role, e.designation, e.department,
               e.dob, e.address, e.joining_date, e.employment_type, e.employment_status,
-              e.email, e.image, r.name AS role_name
+              e.is_reporting_manager, e.email, e.image, r.name AS role_name
        FROM employees e
        INNER JOIN roles r ON r.id = e.employee_role
        ${whereSql}
@@ -47,6 +82,11 @@ router.get('/:id', authenticate, async (req, res) => {
     if (!employee) {
       return res.status(404).json({ error: 'Employee not found' });
     }
+    const [mgrRows] = await pool.query(
+      `SELECT manager_employee_id FROM employee_reporting_managers WHERE employee_id = ?`,
+      [req.params.id]
+    );
+    employee.reporting_manager_ids = mgrRows.map((m) => m.manager_employee_id);
     res.json(employee);
   } catch (err) {
     console.error('Employee get error:', err);
@@ -67,6 +107,8 @@ router.post('/', authenticate, async (req, res) => {
     joining_date,
     employment_type,
     employment_status,
+    is_reporting_manager,
+    reporting_manager_ids,
     email,
     password,
     image,
@@ -111,8 +153,8 @@ router.post('/', authenticate, async (req, res) => {
     const [empResult] = await conn.query(
       `INSERT INTO employees
        (user_id, emp_id, name, mobile, employee_role, designation, department, dob,
-        address, joining_date, employment_type, employment_status, email, image)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        address, joining_date, employment_type, employment_status, is_reporting_manager, email, image)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         userResult.insertId,
         emp_id.trim(),
@@ -126,10 +168,24 @@ router.post('/', authenticate, async (req, res) => {
         joining_date || null,
         employment_type || 'Full Time',
         employment_status || 'Joined',
+        is_reporting_manager ? 1 : 0,
         normalizedEmail,
         image || null,
       ]
     );
+
+    if (Array.isArray(reporting_manager_ids) && reporting_manager_ids.length > 0) {
+      const mgrValues = reporting_manager_ids
+        .map((mid) => Number(mid))
+        .filter((mid) => mid > 0 && mid !== empResult.insertId)
+        .map((mid) => [empResult.insertId, mid]);
+      if (mgrValues.length > 0) {
+        await conn.query(
+          'INSERT IGNORE INTO employee_reporting_managers (employee_id, manager_employee_id) VALUES ?',
+          [mgrValues]
+        );
+      }
+    }
 
     await conn.commit();
     const [[created]] = await pool.query('SELECT * FROM employees WHERE id = ?', [empResult.insertId]);
@@ -159,6 +215,8 @@ router.put('/:id', authenticate, async (req, res) => {
     joining_date,
     employment_type,
     employment_status,
+    is_reporting_manager,
+    reporting_manager_ids,
     email,
     password,
     image,
@@ -189,7 +247,7 @@ router.put('/:id', authenticate, async (req, res) => {
       `UPDATE employees
        SET emp_id = ?, name = ?, mobile = ?, employee_role = ?, designation = ?,
            department = ?, dob = ?, address = ?, joining_date = ?,
-           employment_type = ?, employment_status = ?, email = ?, image = ?
+           employment_type = ?, employment_status = ?, is_reporting_manager = ?, email = ?, image = ?
        WHERE id = ?`,
       [
         emp_id.trim(),
@@ -203,11 +261,26 @@ router.put('/:id', authenticate, async (req, res) => {
         joining_date || null,
         employment_type || 'Full Time',
         employment_status || 'Joined',
+        is_reporting_manager ? 1 : 0,
         normalizedEmail,
         finalImage,
         req.params.id,
       ]
     );
+
+    if (Array.isArray(reporting_manager_ids)) {
+      await conn.query('DELETE FROM employee_reporting_managers WHERE employee_id = ?', [req.params.id]);
+      const mgrValues = reporting_manager_ids
+        .map((mid) => Number(mid))
+        .filter((mid) => mid > 0 && mid !== Number(req.params.id))
+        .map((mid) => [Number(req.params.id), mid]);
+      if (mgrValues.length > 0) {
+        await conn.query(
+          'INSERT IGNORE INTO employee_reporting_managers (employee_id, manager_employee_id) VALUES ?',
+          [mgrValues]
+        );
+      }
+    }
 
     if (existing.user_id) {
       if (password && password.length >= 8) {

@@ -97,6 +97,7 @@ CREATE TABLE IF NOT EXISTS events (
   id INT PRIMARY KEY AUTO_INCREMENT,
   code VARCHAR(50) NOT NULL UNIQUE,
   name VARCHAR(150) NOT NULL,
+  event_type ENUM('Event', 'Meeting') NOT NULL DEFAULT 'Event',
   from_date DATE NOT NULL,
   to_date DATE NOT NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -118,12 +119,23 @@ CREATE TABLE IF NOT EXISTS employees (
   joining_date DATE NULL,
   employment_type ENUM('Full Time', 'Probation', 'Part-time', 'Intern') NOT NULL DEFAULT 'Full Time',
   employment_status ENUM('Joined', 'Relieved') NOT NULL DEFAULT 'Joined',
+  is_reporting_manager TINYINT(1) NOT NULL DEFAULT 0,
   email VARCHAR(191) NOT NULL UNIQUE,
   image LONGTEXT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_emp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_emp_role FOREIGN KEY (employee_role) REFERENCES roles(id)
+);
+
+CREATE TABLE IF NOT EXISTS employee_reporting_managers (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  employee_id INT NOT NULL,
+  manager_employee_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_emp_mgr (employee_id, manager_employee_id),
+  CONSTRAINT fk_erm_emp FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_erm_mgr FOREIGN KEY (manager_employee_id) REFERENCES employees(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS employee_education (
@@ -144,10 +156,68 @@ CREATE TABLE IF NOT EXISTS attendance (
   attendance_date DATE NOT NULL,
   check_in DATETIME NULL,
   check_out DATETIME NULL,
-  status ENUM('Present', 'Late', 'Absent', 'Half Day') NOT NULL DEFAULT 'Present',
+  status ENUM('Present', 'Late', 'Absent', 'Half Day', 'OD') NOT NULL DEFAULT 'Present',
+  mode ENUM('Mobile App', 'Manual Entry', 'Web Portal') NOT NULL DEFAULT 'Manual Entry',
+  remarks VARCHAR(255) NULL,
+  is_late TINYINT(1) NOT NULL DEFAULT 0,
+  is_early TINYINT(1) NOT NULL DEFAULT 0,
+  is_approved TINYINT(1) NOT NULL DEFAULT 0,
+  approved_by INT NULL,
+  approved_at DATETIME NULL,
   notes VARCHAR(255) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_user_date (user_id, attendance_date),
   CONSTRAINT fk_att_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  assigned_to_user_id INT NOT NULL,
+  assigned_by_user_id INT NOT NULL,
+  project VARCHAR(150) NOT NULL,
+  task_title VARCHAR(255) NOT NULL,
+  description TEXT NULL,
+  task_date DATE NOT NULL,
+  due_date DATE NULL,
+  status ENUM('Pending', 'Completed') NOT NULL DEFAULT 'Pending',
+  completed_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_task_to FOREIGN KEY (assigned_to_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_task_by FOREIGN KEY (assigned_by_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS work_status (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  work_date DATE NOT NULL,
+  project VARCHAR(150) NOT NULL,
+  work_done VARCHAR(255) NOT NULL,
+  description TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ws_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  sender_user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  is_announcement TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_msg_sender FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  type VARCHAR(60) NOT NULL DEFAULT 'general',
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  reference_id INT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

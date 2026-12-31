@@ -22,6 +22,8 @@ const INITIAL_FORM = {
   joining_date: '',
   employment_type: 'Full Time',
   employment_status: 'Joined',
+  is_reporting_manager: false,
+  reporting_manager_ids: [],
   email: '',
   password: '',
   image: null,
@@ -38,6 +40,7 @@ export default function EmployeeForm() {
   const [roles, setRoles] = useState([]);
   const [designations, setDesignations] = useState([]);
   const [departments, setDepartments] = useState([]);
+  const [reportingManagers, setReportingManagers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -55,14 +58,16 @@ export default function EmployeeForm() {
 
   const loadLookups = useCallback(async () => {
     try {
-      const [rolesData, desigData, deptData] = await Promise.all([
+      const [rolesData, desigData, deptData, mgrData] = await Promise.all([
         apiFetch('/roles'),
         apiFetch('/master-data/by-code/DESIGNATION'),
         apiFetch('/master-data/by-code/DEPARTMENT'),
+        apiFetch('/employees/reporting-managers'),
       ]);
       setRoles(rolesData.filter((r) => r.is_active));
       setDesignations(desigData);
       setDepartments(deptData);
+      setReportingManagers(mgrData || []);
     } catch (err) {
       addToast(err.message, 'error');
     }
@@ -100,6 +105,10 @@ export default function EmployeeForm() {
             joining_date: emp.joining_date || '',
             employment_type: emp.employment_type || 'Full Time',
             employment_status: emp.employment_status || 'Joined',
+            is_reporting_manager: Boolean(emp.is_reporting_manager),
+            reporting_manager_ids: Array.isArray(emp.reporting_manager_ids)
+              ? emp.reporting_manager_ids
+              : [],
             email: emp.email || '',
             password: '',
             image: emp.image || null,
@@ -406,6 +415,87 @@ export default function EmployeeForm() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="form-group" style={{ display: 'flex', justifyContent: 'center' }}>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    marginTop: 22,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.is_reporting_manager)}
+                    onChange={(e) =>
+                      setForm({ ...form, is_reporting_manager: e.target.checked })
+                    }
+                    style={{ width: 16, height: 16 }}
+                  />
+                  Is Reporting Manager
+                </label>
+              </div>
+
+              <div className="form-group full">
+                <label className="form-label">
+                  Reporting Manager(s) (multiple selection)
+                </label>
+                {reportingManagers.filter((m) => String(m.id) !== String(id)).length === 0 ? (
+                  <div style={{ fontSize: 12.5, color: '#64748b', padding: '6px 0' }}>
+                    No reporting managers available yet. Mark an employee as "Is Reporting Manager" first.
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: 10,
+                      padding: 12,
+                      border: '1px solid #e5e9f2',
+                      borderRadius: 8,
+                      background: '#f9fafc',
+                    }}
+                  >
+                    {reportingManagers
+                      .filter((m) => String(m.id) !== String(id))
+                      .map((mgr) => {
+                        const checked = (form.reporting_manager_ids || []).includes(mgr.id);
+                        return (
+                          <label
+                            key={mgr.id}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '5px 10px',
+                              borderRadius: 6,
+                              border: `1px solid ${checked ? '#4f46e5' : '#cbd5e1'}`,
+                              background: checked ? '#eef2ff' : '#ffffff',
+                              fontSize: 13,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                const current = form.reporting_manager_ids || [];
+                                const next = e.target.checked
+                                  ? [...current, mgr.id]
+                                  : current.filter((mid) => mid !== mgr.id);
+                                setForm({ ...form, reporting_manager_ids: next });
+                              }}
+                            />
+                            {mgr.name} ({mgr.emp_id})
+                          </label>
+                        );
+                      })}
+                  </div>
+                )}
               </div>
 
               <div className="form-group">

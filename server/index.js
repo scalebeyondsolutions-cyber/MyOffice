@@ -14,6 +14,10 @@ const holidaysRoutes = require('./routes/holidays');
 const eventsRoutes = require('./routes/events');
 const employeesRoutes = require('./routes/employees');
 const attendanceRoutes = require('./routes/attendance');
+const tasksRoutes = require('./routes/tasks');
+const workStatusRoutes = require('./routes/workStatus');
+const notificationsRoutes = require('./routes/notifications');
+const messagesRoutes = require('./routes/messages');
 
 const app = express();
 
@@ -36,6 +40,10 @@ app.use('/api/holidays', holidaysRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/employees', employeesRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/tasks', tasksRoutes);
+app.use('/api/work-status', workStatusRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/messages', messagesRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {

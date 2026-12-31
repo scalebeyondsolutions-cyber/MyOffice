@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MyOffice",
-    "slug": "myoffice-mobile",
+    "slug": "myoffice",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -21,6 +21,12 @@
     },
     "web": {
       "bundler": "metro"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "881cc3a7-d9da-4c6e-9bb5-9531da888b70"
+      }
+    },
+    "owner": "scale-beyond-solutions"
   }
 }

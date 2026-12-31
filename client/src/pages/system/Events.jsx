@@ -17,6 +17,7 @@ export default function Events() {
   const [form, setForm] = useState({
     code: '',
     name: '',
+    event_type: 'Event',
     from_date: '',
     to_date: '',
     is_active: true,
@@ -46,7 +47,7 @@ export default function Events() {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ code: '', name: '', from_date: '', to_date: '', is_active: true });
+    setForm({ code: '', name: '', event_type: 'Event', from_date: '', to_date: '', is_active: true });
     setShowForm(true);
   };
 
@@ -55,6 +56,7 @@ export default function Events() {
     setForm({
       code: ev.code,
       name: ev.name,
+      event_type: ev.event_type || 'Event',
       from_date: ev.from_date,
       to_date: ev.to_date,
       is_active: Boolean(ev.is_active),
@@ -122,6 +124,7 @@ export default function Events() {
               <tr>
                 <th>Code</th>
                 <th>Events</th>
+                <th>Type</th>
                 <th>From Date</th>
                 <th>To Date</th>
                 <th>Is Active</th>
@@ -131,17 +134,22 @@ export default function Events() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="empty-state">Loading events...</td>
+                  <td colSpan={7} className="empty-state">Loading events...</td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="empty-state">No events found</td>
+                  <td colSpan={7} className="empty-state">No events found</td>
                 </tr>
               ) : (
                 events.map((ev) => (
                   <tr key={ev.id}>
                     <td><span className="badge badge-info">{ev.code}</span></td>
                     <td style={{ fontWeight: 600 }}>{ev.name}</td>
+                    <td>
+                      <span className={`badge ${ev.event_type === 'Meeting' ? 'badge-info' : 'badge-success'}`}>
+                        {ev.event_type || 'Event'}
+                      </span>
+                    </td>
                     <td>{ev.from_date}</td>
                     <td>{ev.to_date}</td>
                     <td>
@@ -204,6 +212,17 @@ export default function Events() {
                 placeholder="e.g. Annual Day"
                 required
               />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Type *</label>
+              <select
+                className="select"
+                value={form.event_type}
+                onChange={(e) => setForm({ ...form, event_type: e.target.value })}
+              >
+                <option value="Event">Event</option>
+                <option value="Meeting">Meeting</option>
+              </select>
             </div>
             <div className="form-grid">
               <div className="form-group">

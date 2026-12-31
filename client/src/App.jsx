@@ -12,6 +12,15 @@ import Events from './pages/system/Events';
 import AppSettings from './pages/system/AppSettings';
 import Employees from './pages/employee/Employees';
 import EmployeeForm from './pages/employee/EmployeeForm';
+import EmployeeAttendance from './pages/attendance/EmployeeAttendance';
+import MonthlyView from './pages/attendance/MonthlyView';
+import AllTasks from './pages/task/AllTasks';
+import AllWorkStatus from './pages/task/AllWorkStatus';
+import MyTask from './pages/portal/MyTask';
+import MyAttendance from './pages/portal/MyAttendance';
+import MyWorkStatus from './pages/portal/MyWorkStatus';
+import Notifications from './pages/portal/Notifications';
+import Messages from './pages/portal/Messages';
 import CompanyCalendar from './pages/portal/CompanyCalendar';
 import ModulePage from './pages/ModulePage';
 
@@ -58,8 +67,9 @@ export default function App() {
         <Route path="employee/list" element={<Employees />} />
 
         {/* Task */}
-        <Route path="task/assign" element={<ModulePage moduleName="Task" title="Assign Task" />} />
-        <Route path="task/my" element={<ModulePage moduleName="Task" title="My Task" />} />
+        <Route path="task/assign" element={<MyTask />} />
+        <Route path="task/my" element={<AllTasks />} />
+        <Route path="task/work-status" element={<AllWorkStatus />} />
         <Route path="task/reports" element={<ModulePage moduleName="Task" title="Reports" />} />
 
         {/* CRM */}
@@ -69,14 +79,8 @@ export default function App() {
         <Route path="crm/lead" element={<ModulePage moduleName="CRM" title="Lead" />} />
 
         {/* Attendance */}
-        <Route
-          path="attendance/employees"
-          element={<ModulePage moduleName="Attendance" title="Employee Attendance" />}
-        />
-        <Route
-          path="attendance/monthly"
-          element={<ModulePage moduleName="Attendance" title="Monthly View" />}
-        />
+        <Route path="attendance/employees" element={<EmployeeAttendance />} />
+        <Route path="attendance/monthly" element={<MonthlyView />} />
         <Route
           path="attendance/settings"
           element={<ModulePage moduleName="Attendance" title="Settings" />}
@@ -89,27 +93,12 @@ export default function App() {
         <Route path="sales/report" element={<ModulePage moduleName="Sales" title="Report" />} />
 
         {/* Employee Portal */}
-        <Route
-          path="portal/my-task"
-          element={<ModulePage moduleName="Employee Portal" title="My Task" />}
-        />
-        <Route
-          path="portal/my-attendance"
-          element={<ModulePage moduleName="Employee Portal" title="My Attendance" />}
-        />
-        <Route
-          path="portal/my-work-status"
-          element={<ModulePage moduleName="Employee Portal" title="My Work Status" />}
-        />
-        <Route
-          path="portal/notification"
-          element={<ModulePage moduleName="Employee Portal" title="Notification" />}
-        />
+        <Route path="portal/my-task" element={<MyTask />} />
+        <Route path="portal/my-attendance" element={<MyAttendance />} />
+        <Route path="portal/my-work-status" element={<MyWorkStatus />} />
+        <Route path="portal/notification" element={<Notifications />} />
         <Route path="portal/company-calendar" element={<CompanyCalendar />} />
-        <Route
-          path="portal/message"
-          element={<ModulePage moduleName="Employee Portal" title="Message" />}
-        />
+        <Route path="portal/message" element={<Messages />} />
         <Route
           path="portal/my-salary-slip"
           element={<ModulePage moduleName="Employee Portal" title="My Salary Slip" />}

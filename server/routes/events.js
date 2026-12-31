@@ -17,7 +17,7 @@ router.get('/', authenticate, async (req, res) => {
 
     const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM events ${whereSql}`, params);
     const [rows] = await pool.query(
-      `SELECT id, code, name, from_date, to_date, is_active
+      `SELECT id, code, name, event_type, from_date, to_date, is_active
        FROM events ${whereSql}
        ORDER BY from_date ASC, id ASC
        LIMIT ? OFFSET ?`,
@@ -41,17 +41,18 @@ router.get('/', authenticate, async (req, res) => {
 
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { code, name, from_date, to_date, is_active = 1 } = req.body || {};
+    const { code, name, event_type = 'Event', from_date, to_date, is_active = 1 } = req.body || {};
     if (!code || !name || !from_date || !to_date) {
       return res.status(400).json({ error: 'Code, event name, from date, and to date are required' });
     }
     if (to_date < from_date) {
       return res.status(400).json({ error: 'To Date cannot be before From Date' });
     }
+    const finalType = event_type === 'Meeting' ? 'Meeting' : 'Event';
     const pool = getPool();
     const [result] = await pool.query(
-      'INSERT INTO events (code, name, from_date, to_date, is_active) VALUES (?, ?, ?, ?, ?)',
-      [code.trim().toUpperCase(), name.trim(), from_date, to_date, is_active ? 1 : 0]
+      'INSERT INTO events (code, name, event_type, from_date, to_date, is_active) VALUES (?, ?, ?, ?, ?, ?)',
+      [code.trim().toUpperCase(), name.trim(), finalType, from_date, to_date, is_active ? 1 : 0]
     );
     const [[created]] = await pool.query('SELECT * FROM events WHERE id = ?', [result.insertId]);
     res.status(201).json(created);
@@ -66,17 +67,18 @@ router.post('/', authenticate, async (req, res) => {
 
 router.put('/:id', authenticate, async (req, res) => {
   try {
-    const { code, name, from_date, to_date, is_active = 1 } = req.body || {};
+    const { code, name, event_type = 'Event', from_date, to_date, is_active = 1 } = req.body || {};
     if (!code || !name || !from_date || !to_date) {
       return res.status(400).json({ error: 'Code, event name, from date, and to date are required' });
     }
     if (to_date < from_date) {
       return res.status(400).json({ error: 'To Date cannot be before From Date' });
     }
+    const finalType = event_type === 'Meeting' ? 'Meeting' : 'Event';
     const pool = getPool();
     await pool.query(
-      'UPDATE events SET code = ?, name = ?, from_date = ?, to_date = ?, is_active = ? WHERE id = ?',
-      [code.trim().toUpperCase(), name.trim(), from_date, to_date, is_active ? 1 : 0, req.params.id]
+      'UPDATE events SET code = ?, name = ?, event_type = ?, from_date = ?, to_date = ?, is_active = ? WHERE id = ?',
+      [code.trim().toUpperCase(), name.trim(), finalType, from_date, to_date, is_active ? 1 : 0, req.params.id]
     );
     const [[updated]] = await pool.query('SELECT * FROM events WHERE id = ?', [req.params.id]);
     if (!updated) return res.status(404).json({ error: 'Event not found' });

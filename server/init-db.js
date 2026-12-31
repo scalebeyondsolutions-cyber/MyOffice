@@ -33,7 +33,8 @@ const MENU_TREE = [
     icon: 'CheckSquare',
     children: [
       { name: 'Assign Task', code: 'assign_task', path: '/task/assign', icon: 'ClipboardPlus' },
-      { name: 'My Task', code: 'my_task', path: '/task/my', icon: 'ListChecks' },
+      { name: 'Task', code: 'my_task', path: '/task/my', icon: 'ListChecks' },
+      { name: 'Work Status', code: 'task_work_status', path: '/task/work-status', icon: 'Activity' },
       { name: 'Reports', code: 'task_reports', path: '/task/reports', icon: 'BarChart3' },
     ],
   },
@@ -271,6 +272,33 @@ async function initDB() {
   for (const stmt of statements) {
     await conn.query(stmt);
   }
+
+  // Safe schema upgrades for existing databases
+  async function ensureColumn(table, column, definition) {
+    const [cols] = await conn.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      [dbName, table, column]
+    );
+    if (cols.length === 0) {
+      await conn.query(`ALTER TABLE \`${table}\` ADD COLUMN ${definition}`);
+      console.log(`Added column ${table}.${column}`);
+    }
+  }
+
+  await ensureColumn('employees', 'is_reporting_manager', 'is_reporting_manager TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn('events', 'event_type', "event_type ENUM('Event', 'Meeting') NOT NULL DEFAULT 'Event'");
+  await ensureColumn('attendance', 'mode', "mode ENUM('Mobile App', 'Manual Entry', 'Web Portal') NOT NULL DEFAULT 'Manual Entry'");
+  await ensureColumn('attendance', 'remarks', 'remarks VARCHAR(255) NULL');
+  await ensureColumn('attendance', 'is_late', 'is_late TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn('attendance', 'is_early', 'is_early TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn('attendance', 'is_approved', 'is_approved TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn('attendance', 'approved_by', 'approved_by INT NULL');
+  await ensureColumn('attendance', 'approved_at', 'approved_at DATETIME NULL');
+  await conn.query(
+    "ALTER TABLE attendance MODIFY COLUMN status ENUM('Present', 'Late', 'Absent', 'Half Day', 'OD') NOT NULL DEFAULT 'Present'"
+  );
+
   console.log('Schema initialized.');
 
   // App Settings
