@@ -1,41 +1,54 @@
-import 'dotenv/config';
-import express from 'express';
-import cors from 'cors';
-import mysql from 'mysql2/promise';
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+const authRoutes = require('./routes/auth');
+const dashboardRoutes = require('./routes/dashboard');
+const appSettingsRoutes = require('./routes/appSettings');
+const menusRoutes = require('./routes/menus');
+const rolesRoutes = require('./routes/roles');
+const masterDataRoutes = require('./routes/masterData');
+const usersRoutes = require('./routes/users');
+const holidaysRoutes = require('./routes/holidays');
+const eventsRoutes = require('./routes/events');
+const employeesRoutes = require('./routes/employees');
 
 const app = express();
+
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-const pool = process.env.DB_HOST ? mysql.createPool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT || 4000),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true }
-}) : null;
-
-app.get('/api/health', async (_req, res) => {
-  if (!pool) return res.json({ status: 'ok', database: 'not configured' });
-  try { await pool.query('SELECT 1'); res.json({ status: 'ok', database: 'connected' }); }
-  catch (error) { res.status(500).json({ status: 'error', message: error.message }); }
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', app: 'MyOffice API', timestamp: new Date().toISOString() });
 });
 
-app.post('/api/auth/login', (req, res) => {
-  const { email } = req.body;
-  res.json({ token: 'demo-token', user: { name: email?.split('@')[0] || 'Admin', email, role: 'Administrator' } });
+app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/app-settings', appSettingsRoutes);
+app.use('/api/menus', menusRoutes);
+app.use('/api/roles', rolesRoutes);
+app.use('/api/master-data', masterDataRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/holidays', holidaysRoutes);
+app.use('/api/events', eventsRoutes);
+app.use('/api/employees', employeesRoutes);
+
+// Global error handler
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Uploaded file is too large (max 5 MB)' });
+  }
+  console.error('Unhandled error:', err);
+  res.status(500).json({ error: 'Internal server error' });
 });
 
-app.get('/api/:resource', async (req, res) => {
-  if (!pool) return res.json([]);
-  const allowed = new Set(['roles', 'users', 'master_data', 'holidays', 'events', 'employees']);
-  if (!allowed.has(req.params.resource)) return res.status(400).json({ error: 'Unknown resource' });
-  try {
-    const [rows] = await pool.query(`SELECT * FROM ${req.params.resource} LIMIT 500`);
-    res.json(rows);
-  } catch (error) { res.status(500).json({ error: error.message }); }
-});
+if (require.main === module) {
+  const PORT = Number(process.env.PORT || 5000);
+  app.listen(PORT, () => {
+    console.log(`MyOffice API server running on http://localhost:${PORT}`);
+  });
+}
 
-const port = process.env.PORT || 4000;
-app.listen(port, () => console.log(`MyOffice API listening on ${port}`));
+module.exports = { app };

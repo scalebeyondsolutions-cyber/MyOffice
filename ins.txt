@@ -8,6 +8,8 @@ this is a role based sytem based on the role logged in it should load the menus.
 
 sidebar has main menu and sub menu. keep the sub menu minised once main menu clicked it should load the sub menu
 in sidebar keep  the following menus.
+
+
 System settings
     Master Data
     App settings
@@ -22,8 +24,21 @@ Task
     Assign Task  
     My Task 
     Reports 
-Client
+CRM 
     Client
+    Service
+    project
+    Lead 
+Attendance
+    Employee Attendance
+    Monthly View
+    settings
+
+Sales 
+    GST Invoice
+    Invoice 
+    Payment
+    Report 
 Employee Portal 
     My Task 
     My Attendance
@@ -110,6 +125,7 @@ password | Temporary or replacement password; minimum eight characters.
 image | JPG, PNG, or WebP employee photo, maximum 5 MB.
 employee_id | Hidden employee ID when editing.
 
+once  a employee is saved, 
 Education fields (edit employee, Education tab)
 Field name | Description
 employee_id | Employee receiving the education record.
@@ -117,3 +133,5 @@ degree | Degree or qualification name.
 completion_year | Year in which the education was completed.
 percentage | Obtained percentage.
 college | College or institution name.
+
+
