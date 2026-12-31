@@ -6,9 +6,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#f4f6fa",
-    "splash": {
-      "backgroundColor": "#0f172a"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.myoffice.employee"
@@ -27,6 +24,9 @@
         "projectId": "881cc3a7-d9da-4c6e-9bb5-9531da888b70"
       }
     },
-    "owner": "scale-beyond-solutions"
+    "owner": "scale-beyond-solutions",
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

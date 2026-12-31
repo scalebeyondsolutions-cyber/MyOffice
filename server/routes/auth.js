@@ -118,9 +118,11 @@ router.get('/me', authenticate, async (req, res) => {
     const pool = getPool();
     const [rows] = await pool.query(
       `SELECT u.id, u.name, u.email, u.role_id, u.profile_image, u.is_active,
-              r.name AS role_name
+              r.name AS role_name,
+              e.id AS employee_id, e.emp_id, e.designation, e.department
        FROM users u
        INNER JOIN roles r ON r.id = u.role_id
+       LEFT JOIN employees e ON e.user_id = u.id
        WHERE u.id = ? LIMIT 1`,
       [req.user.id]
     );
@@ -130,12 +132,60 @@ router.get('/me', authenticate, async (req, res) => {
     }
 
     const user = rows[0];
+    let reportingTo = [];
+    if (user.employee_id) {
+      const [mgrRows] = await pool.query(
+        `SELECT m.name
+         FROM employee_reporting_managers erm
+         INNER JOIN employees m ON m.id = erm.manager_employee_id
+         WHERE erm.employee_id = ?
+         ORDER BY m.name ASC`,
+        [user.employee_id]
+      );
+      reportingTo = mgrRows.map((m) => m.name);
+    }
+    user.reporting_to = reportingTo;
+
     const menus = await getUserMenus(pool, user.role_id);
 
     res.json({ user, menus });
   } catch (err) {
     console.error('Auth me error:', err);
     res.status(500).json({ error: 'Failed to load session' });
+  }
+});
+
+// Change password for logged-in user
+router.post('/change-password', authenticate, async (req, res) => {
+  try {
+    const { current_password, new_password } = req.body || {};
+    if (!current_password || !new_password) {
+      return res.status(400).json({ error: 'Current password and new password are required' });
+    }
+    if (String(new_password).length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
+    }
+
+    const pool = getPool();
+    const [[user]] = await pool.query('SELECT id, password FROM users WHERE id = ? LIMIT 1', [
+      req.user.id,
+    ]);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const valid = await bcrypt.compare(current_password, user.password);
+    if (!valid) {
+      return res.status(400).json({ error: 'Current password is incorrect' });
+    }
+
+    const newHash = await bcrypt.hash(String(new_password), 10);
+    await pool.query('UPDATE users SET password = ? WHERE id = ?', [newHash, req.user.id]);
+
+    res.json({ success: true, message: 'Password changed successfully' });
+  } catch (err) {
+    console.error('Change password error:', err);
+    res.status(500).json({ error: 'Failed to change password' });
   }
 });
 

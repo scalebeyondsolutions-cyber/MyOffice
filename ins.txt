@@ -125,8 +125,8 @@ password | Temporary or replacement password; minimum eight characters.
 image | JPG, PNG, or WebP employee photo, maximum 5 MB.
 employee_id | Hidden employee ID when editing.
 
-once  a employee is saved, 
-Education fields (edit employee, Education tab)
+once  a employee is saved, while editing the abve details should load in details tab and in Education Tab, 
+the following data need to be stored
 Field name | Description
 employee_id | Employee receiving the education record.
 degree | Degree or qualification name.
@@ -134,4 +134,9 @@ completion_year | Year in which the education was completed.
 percentage | Obtained percentage.
 college | College or institution name.
 
+
+
+In attendance page, list out all employee with in time and out time 
+
+at botttom keep Approve button to approve the employee attendance.
 
