@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "MyOffice",
+    "slug": "myoffice-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f4f6fa",
+    "splash": {
+      "backgroundColor": "#0f172a"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.myoffice.employee"
+    },
+    "android": {
+      "package": "com.myoffice.employee",
+      "adaptiveIcon": {
+        "backgroundColor": "#4f46e5"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
