@@ -203,11 +203,14 @@ CREATE TABLE IF NOT EXISTS work_status (
 CREATE TABLE IF NOT EXISTS messages (
   id INT PRIMARY KEY AUTO_INCREMENT,
   sender_user_id INT NOT NULL,
-  title VARCHAR(255) NOT NULL,
+  recipient_user_id INT NULL,
+  title VARCHAR(255) NOT NULL DEFAULT 'Chat',
   body TEXT NOT NULL,
   is_announcement TINYINT(1) NOT NULL DEFAULT 1,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_msg_sender FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT fk_msg_sender FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_msg_recipient FOREIGN KEY (recipient_user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS notifications (

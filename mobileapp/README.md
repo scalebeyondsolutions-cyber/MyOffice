@@ -29,3 +29,5 @@ npm start
 Then press `a` (Android), `i` (iOS), `w` (Web), or scan the QR code with **Expo Go**.
 
 > Make sure to re-run `npm run db:init` from the project root so the `attendance` table is created in your MySQL / TiDB database.
+
+npx expo start -c

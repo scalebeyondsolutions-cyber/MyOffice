@@ -295,6 +295,8 @@ async function initDB() {
   await ensureColumn('attendance', 'is_approved', 'is_approved TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn('attendance', 'approved_by', 'approved_by INT NULL');
   await ensureColumn('attendance', 'approved_at', 'approved_at DATETIME NULL');
+  await ensureColumn('messages', 'recipient_user_id', 'recipient_user_id INT NULL');
+  await ensureColumn('messages', 'is_read', 'is_read TINYINT(1) NOT NULL DEFAULT 0');
   await conn.query(
     "ALTER TABLE attendance MODIFY COLUMN status ENUM('Present', 'Late', 'Absent', 'Half Day', 'OD') NOT NULL DEFAULT 'Present'"
   );
