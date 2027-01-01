@@ -1,19 +1,15 @@
-import { Platform } from 'react-native';
+const PRODUCTION_API_URL = 'https://myoffice-delta.vercel.app/api';
 
 function getDefaultApiUrl() {
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '');
   }
-  // Android emulator maps host localhost to 10.0.2.2
-  if (Platform.OS === 'android') {
-    return 'http://10.0.2.2:5000/api';
-  }
-  return 'http://localhost:5000/api';
+  return PRODUCTION_API_URL;
 }
 
 export const ENV = {
   API_URL: getDefaultApiUrl(),
-  APP_ENV: process.env.EXPO_PUBLIC_APP_ENV || 'development',
+  APP_ENV: process.env.EXPO_PUBLIC_APP_ENV || 'production',
   DEFAULT_POST_LOGIN_SCREEN:
-    process.env.EXPO_PUBLIC_DEFAULT_POST_LOGIN_SCREEN || 'MyAttendance',
+    process.env.EXPO_PUBLIC_DEFAULT_POST_LOGIN_SCREEN || 'Menu',
 };
