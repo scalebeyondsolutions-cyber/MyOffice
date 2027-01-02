@@ -1,60 +1,53 @@
 # MyOffice
 
-Role-based Employee & Office Management System built with **React (Vite)**, **Node.js (Express)**, and **MySQL / TiDB Cloud**, ready for deployment on **Vercel**.
+Multi-tenant Organization & Company Management System built with **React.js (Vite)**, **Node.js (Express)**, **MySQL / TiDB Cloud**, deployed on **Vercel**, with an accompanying **Expo React Native Mobile App** inside `mobileapp/` sharing the same API and database.
 
-## Default Login (after running `npm run db:init`)
-- **Email:** `admin@myoffice.com`
-- **Password:** `Admin@123`
+## Key Features
+- **Strict Multi-Tenant Isolation**: Organizations → Companies → Users. Every company-scoped query filters strictly by `company_id` from the verified JWT token.
+- **License Validity Enforcement**: Expired or not-yet-active company licenses block login automatically.
+- **Role-Based Access Control (RBAC)**:
+  - **Superadmin** sees only: `Organization`, `Company`, `Modules`.
+  - Adding a company automatically provisions login `admin.{company_code}` (password `admin@123`), creates the `Administrator` role, assigns all pages from selected company modules, seeds default Master Data categories, and initializes App Settings.
+- **Full Sidebar Menu Hierarchy**: All 11 main menus and 65+ sub-menu pages seeded in the DB (`System settings`, `HR & Payroll`, `Task`, `Telecalling & Follow Up`, `Lead Management`, `CRM`, `Attendance`, `Sales`, `Accounts`, `Employee Portal`, `Mobile App`).
+- **Sidebar & Navbar**: Sidebar defaults to minimized state with expand/collapse toggle and accordion sub-menus. Navbar displays round 20×20 company logo + company name (from App Settings) and right-side username, round 20×20 profile avatar, notification, settings, home, and logout icons.
 
 ## Local Setup
 
-1. **Install backend dependencies**
+1. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. **Install frontend dependencies**
-   ```bash
-   npm --prefix client install
-   ```
-
-3. **Configure environment variables**
-   Copy `.env.example` to `.env` and fill in your MySQL or TiDB Cloud credentials:
+2. **Configure environment**
+   Copy `.env.example` to `.env` and set your MySQL or TiDB Cloud credentials:
    ```env
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_USER=root
-   DB_PASSWORD=your_password
-   DB_NAME=myoffice
+   DB_PASSWORD=
+   DB_NAME=smarterp
    DB_SSL=false
-   PORT=5000
-   JWT_SECRET=your_random_secret_key
+   JWT_SECRET=change-this-secret
    ```
-   > For **TiDB Cloud Serverless**, set `DB_PORT=4000` and `DB_SSL=true`.
+   For **TiDB Cloud Serverless**, set `DB_PORT=4000` and `DB_SSL=true`.
 
-4. **Initialize database & seed default data**
-   Creates all tables, menus, roles (`Admin`, `HR Manager`, `Employee`), default admin user, all **14 default Master Data** categories with values, app settings, and sample holidays/events:
+3. **Initialize Database & Seed Default Data**
    ```bash
    npm run db:init
    ```
+   Default Superadmin login: **`superadmin`** / **`admin@123`**
 
-5. **Run in development**
-   - Backend API (port 5000): `npm run dev`
-   - Frontend React app (port 5173): `npm run dev:client`
+4. **Run Backend + Frontend**
+   ```bash
+   npm run dev:all
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:5000/api`
 
-## Deploy to Vercel + TiDB Cloud
+## Vercel Deployment
+1. Push repository to GitHub and import into **Vercel**.
+2. Set environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL=true`, `JWT_SECRET`).
+3. `vercel.json` automatically builds the React app (`dist/`) and routes `/api/*` to the serverless Express handler (`api/index.js`).
 
-1. Create a database cluster on [TiDB Cloud](https://tidbcloud.com/) and note the host, port (`4000`), user, password, and database name.
-2. Run `npm run db:init` locally pointing your `.env` to TiDB Cloud to create the schema and seed initial data.
-3. Push this repository to GitHub and import it into **Vercel**.
-4. In Vercel **Project Settings → Environment Variables**, add:
-   - `DB_HOST`
-   - `DB_PORT` (`4000`)
-   - `DB_USER`
-   - `DB_PASSWORD`
-   - `DB_NAME`
-   - `DB_SSL` (`true`)
-   - `JWT_SECRET`
-5. Deploy! Vercel automatically builds `client/dist` and serves `/api/*` via `api/index.js` using `vercel.json`.
-
-> **Note:** Uploaded company logos and employee photos are validated (JPG/PNG/WebP, max 5 MB) and stored in MySQL/TiDB as base64 data URLs so uploads work seamlessly on Vercel's serverless filesystem.
+## Mobile App
+See [mobileapp/README.md](./mobileapp/README.md).

@@ -1,0 +1,339 @@
+Create a project "MyOffice" on react js, node js and mysql. hosted in vercel and tidb. and also have a mobile app hosted with same api and db (create  a folder insde the project mobileapp in this code)
+
+this project manages companies information. In this single app,
+ multplie organisation will be added with multiple companies with multiple users. And One record should not be visible to another companies
+
+this is role based system and selected roles will only be visible to particular user.
+
+In this app once superadmin role is logged in it should display only
+menus  Organization, Company, Modules
+
+In Modules Page it should list out all modules as Module name, Manage pages button. once  amanage pages button is clicked it should display all pages at tabel and to assign the pagges for that module
+
+In Organization page it should list out all Organization details as tabel as  
+		Code
+		Name
+		Organisation
+		Email Id
+		Edit Button
+
+	at top keep a button "Add Organization" to add new organization in new page with details  
+		Code
+		Org Name
+		Address Line 1
+		Address Line 2
+		Location
+		Country
+		State
+		District
+		PinCode
+		Mobile No
+		Email Id
+		Contact Person
+		Contact No
+        GST 
+        PAN
+        MSME
+		Modules
+		Logo - File Upload
+		Is Active
+
+	keep pagination with 25 records and search bar to search by Organization name
+
+
+
+In Company page it should list out all company details as tabel as  
+		Code
+		Name
+		Company
+		Organisation
+		Email Id
+		Edit Button
+
+	at top keep a button "Add Company" to add new organization in new page with details  
+		Code
+		Name
+		Organization- Drop down from organization page
+		Address Line 1
+		Address Line 2
+		Location
+		Country
+		State
+		District
+		PinCode
+		Mobile No
+		Email Id
+		Contact Person
+		Contact No
+        GST 
+        PAN
+        MSME
+		License Valid From
+		License Valid To
+		Modules
+		Logo - File Upload
+		Is Active
+
+	keep pagination with 25 records and search bar to search by Company name
+
+Once company is added it should create a new login for that company as admin.code and password as admin@123. and it should create a role 
+admistration role. and role menu should apply for that admistration role by default
+
+Ads all this pages in roles tabel.
+
+in roles page list out all roles of that company as Role Name, Manage ROles Button, EDit Button and at top keep Add Roles button to add new role. once manage role button is clicked, it should display all pages for that company to select the pages 
+
+in user page list out all users as USername, Role, Edit Button and at top keep Add New Users (Only for that Company)
+
+once a comapny is added in superadmin, it should create a user for that company as admin.{company_code} and passord as admin@123. And should create a role Admistrator and assign all pages for that role (Selected modules from company tabel)
+
+Add this Pages in App (Only add pages later we will add details later)
+
+Once license period is expired it should not allow users to login.
+
+
+
+
+
+while logging in, it should land on dashboard with sidebar (toggle button to minimise and miaximise the sidebar.
+
+by default it should be in minimised state) and navbar at top with Logo(size : height =20px width = 20px , round shape) {company name} and one side and on another side Logged in user name, Profile image (Round Shape (size : height =20px width = 20px , round shape)), notification icon, settings icon, home icon, logout icon.
+
+this is a role based sytem based on the role logged in it should load the menus.
+
+sidebar has main menu and sub menu. keep the sub menu minised once main menu clicked it should load the sub menu
+in sidebar keep  the following menus.
+
+
+System settings
+    Master Data
+    App settings
+    Roles
+    Users
+    Holidays
+    Events
+    Financial Year
+    Print Templates
+HR & Payroll
+    Employee Dashboard
+    Employees
+    Payroll
+    Salary Slip
+    Reports
+    Employee Performance
+    Team Managemnt
+    Target Management
+Task 
+    Assign Task  
+    My Task 
+    Reports 
+Telecalling & Follwo Up     
+    Telecalling Dashboard 
+    Todays Follow Up 
+    Pending Follow Up 
+    Follow Up History
+    Call Reports
+Lead Management 
+    Lead Dashboard
+    Add New Lead
+    Lead Assignmnet 
+    My Leads
+    Unassigned Leads
+    Transfer Leads 
+CRM 
+    Customer
+    Service / Products
+    project
+    Lead 
+    Call Tracking
+Attendance
+    Employee Attendance
+    Monthly View
+    settings
+    Report
+Sales 
+    Client
+    Quotation
+    GST Invoice
+    Invoice 
+    Payment
+    Report 
+Accounts
+    Expense
+    Income
+    Balance Sheet
+Employee Portal 
+    My Task 
+    My Attendance
+    My Work Status 
+    Notification 
+    Company Calendar
+    Message 
+    My Salary Slip 
+Mobile App
+    Attendance Entry
+    My Task 
+    My Attendance
+    My Work Status 
+    Notification 
+    Company Calendar
+    Message 
+    My Salary Slip 
+    Customer
+    My Leads
+    Clients    
+    Invoice
+    Payment 
+    Expense
+    My Trip 
+
+
+In roles at top keep a button Add Role and at bottom list out all roles as 
+      Role name
+      Manage Roles
+      Edit button
+
+    Once a add role is clicked it should add a new role on pop up menu. while clciking a manage role button it should 
+    load all pages to select the required pages. list out pages and seprate based on main menu and sub menu.
+    based on selected roles, for users pages should load.
+
+    Master Data is a tabel which stores some important drop down values of this app like titile, gender and values of that. In Master data it will list out all Master data with details, Master Data, Values Icon (while clicking it will load all values in pop up menu
+    Value code, value name, Sequence Order, Is Active), edit button. at top keep add Master data option 
+  
+  by default add the follwoing Master data
+	Title
+	Gender
+	Maritial Status
+	Blood Group
+	Employee Category
+	Religion
+	Designation
+	Department
+	Employment Status
+	Mode of Employment
+
+    in users list out all users in this app. as user name, role, edit button. Keep Search option by using  user name and fileter option by using roles and  pagination option for 25 records
+
+    In Holidays list out all  Holidays with details Code,  Holidays, Date, is Active, edit button
+at top keep Add  Holidays button to add new Holidays in pop up menu.
+Keep Search option by using  Holidays and pagination option for 25 records
+
+ In Events list out all  Events with details Code,  Events,From Date, To Date, is Active, edit button
+at top keep Add  Events button to add new Events in pop up menu.
+Keep Search option by using  Events and pagination option for 25 records
+
+in app settings, at details tab, keep the records as
+Company name
+Description 
+Address 
+City 
+Pincode 
+GST No 
+MSME NO 
+Logo - File Upload
+
+at configuration tab keep records as
+EMail ID 
+Email Password 
+Whatsapp Config URL 
+Instagram URL 
+
+at navbar keep the company name and logo from app settings.
+
+in employee tab keep a button at top to add new employee. and list out all employees as Employee Photo (Round Shape), EmpID, Employee Name, Designation, Department, Email Id, Edit Button.
+
+While clicking a new employee  button it should take to a page to add new employee in a page to collect the following details
+
+
+name | Employee full name.
+emp_id | Unique employee identification number.
+mobile | Mobile or phone number.
+employee_role | Application role assigned to the employee account.
+designation | Job title.
+department | Employee department.
+dob | Date of birth.
+address | Residential or mailing address.
+joining_date | Organization joining date.
+employment_type | Full Time, Probation, Part-time, or Intern.
+employment_status | Joined or Relieved.
+email | Employee login email address.
+password | Temporary or replacement password; minimum eight characters.
+image | JPG, PNG, or WebP employee photo, maximum 5 MB.
+employee_id | Hidden employee ID when editing.
+
+once  a employee is saved, while editing the abve details should load in details tab and in Education Tab, 
+the following data need to be stored
+Field name | Description
+employee_id | Employee receiving the education record.
+degree | Degree or qualification name.
+completion_year | Year in which the education was completed.
+percentage | Obtained percentage.
+college | College or institution name.
+
+
+
+
+Remove user details superadmin and password at login page.
+
+Keep eye button at password
+
+Remove Multi-Tenant Enterprise Management word from Login page
+
+at navbar in settings it take to a page where user can update profile photo and change password
+
+for each role keep landing page (from selected page of that role), while user is logging in it should land on that page only and while clicking home button it should lanch on landing page
+
+In financial year 
+list out all financial year as Code , Year, Start Date and end date, Edit. 
+at top keep Add Financial Year button, to add a new year on pop up menu
+
+
+in CRM - Customer
+
+
+Customer ID	Auto-generated
+Customer Type	Individual / Business / Institution
+Customer Name	Text
+Contact Person	Text
+Mobile Number	Number
+Alternate Mobile	Number
+Email Address	        Email
+Address	Textarea
+City	Text
+District	Text
+State	Dropdown
+Pincode	Number
+Customer Category	  Dropdown (From Master data)
+Lead Source	Field Visit / Reference / Other
+Visited By	Employee dropdown
+Visit Date  	Date
+Visit Notes	Textarea
+Next Visit Date	Date
+Customer Status	Active / Inactive
+Created Date	Auto
+
+Important: Customer registration and lead creation should be separate. One customer can have multiple leads for different projects.
+
+3. Project Management
+Menu: CRM→ Projects
+
+This is important because your marketing team starts a lead by selecting a project.
+Field name	Field type
+Project ID	Auto-generated
+Project Name	Text
+Project Code	Text
+Project Description	Textarea
+Project Category	Dropdown (From Master data)
+Estimated Project Value	Amount
+Project Start Date	Date
+Project End Date	Date
+Project Status	Active / Inactive
+
+Example projects:
+- Digital Marketing
+- Website Development
+- Software Development
+- School ERP
+- College ERP
+- Branding & Design
+- Social Media Marketing

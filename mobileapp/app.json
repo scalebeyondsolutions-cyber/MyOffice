@@ -1,32 +1,17 @@
 {
   "expo": {
-    "name": "MyOffice",
-    "slug": "myoffice",
+    "name": "MyOffice Mobile",
+    "slug": "myoffice-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f4f6fa",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.myoffice.employee"
+      "supportsTablet": true
     },
     "android": {
-      "package": "com.myoffice.employee",
       "adaptiveIcon": {
-        "backgroundColor": "#4f46e5"
+        "backgroundColor": "#2563EB"
       }
-    },
-    "web": {
-      "bundler": "metro"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "881cc3a7-d9da-4c6e-9bb5-9531da888b70"
-      }
-    },
-    "owner": "scale-beyond-solutions",
-    "plugins": [
-      "expo-font"
-    ]
+    }
   }
 }

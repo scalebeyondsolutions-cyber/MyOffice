@@ -1,22 +1,34 @@
 {
   "name": "myoffice",
   "version": "1.0.0",
-  "description": "MyOffice - Role-based Employee & Office Management System (React, Node.js, MySQL/TiDB, Vercel)",
   "private": true,
+  "description": "MyOffice - Multi-tenant Organization & Company Management System (React + Node.js + MySQL/TiDB + Mobile App)",
+  "type": "module",
   "scripts": {
-    "dev": "node server/index.js",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix client install && npm --prefix client run build",
-    "build:client": "npm --prefix client run build",
-    "start": "node server/index.js",
-    "db:init": "node server/init-db.js"
+    "dev": "vite",
+    "dev:api": "node server/index.js",
+    "dev:all": "concurrently \"npm run dev:api\" \"npm run dev\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "db:init": "node server/db/init.js",
+    "start": "node server/index.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.4"
+    "lucide-react": "^0.469.0",
+    "mysql2": "^3.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.1.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "vite": "^6.0.7"
   }
 }

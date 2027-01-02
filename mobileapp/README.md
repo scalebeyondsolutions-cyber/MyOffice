@@ -1,33 +1,24 @@
 # MyOffice Mobile App
 
-React Native (**Expo**) mobile app for **MyOffice** employees.
+React Native (Expo) mobile application connected to the **same MyOffice Node.js API & TiDB/MySQL database**.
 
-## Features
-- **Employee Login** connected to `/api/auth/login` with company branding from `/api/app-settings/public`.
-- **Default Post-Login Navigation**: Automatically lands on **My Attendance** (`EXPO_PUBLIC_DEFAULT_POST_LOGIN_SCREEN=MyAttendance`).
-- **My Attendance**: Live clock, Check-In / Check-Out actions, monthly summary (`Present`, `Late`, `Absent`, `Hours`), and recent history connected to `/api/attendance/*`.
-- **Profile**: Employee details, active environment indicator, and Sign Out.
+## Setup
 
-## Environment Configuration
-Edit [`.env`](./.env) (or copy from [`.env.example`](./.env.example)):
+1. Install dependencies:
+   ```bash
+   cd mobileapp
+   npm install
+   ```
 
-```env
-# Local Android emulator: http://10.0.2.2:5000/api
-# Local iOS simulator / Web: http://localhost:5000/api
-# Vercel Production: https://your-project-name.vercel.app/api
-EXPO_PUBLIC_API_URL=http://localhost:5000/api
-EXPO_PUBLIC_APP_ENV=development
-EXPO_PUBLIC_DEFAULT_POST_LOGIN_SCREEN=MyAttendance
-```
+2. Configure environment variables in `mobileapp/.env` (copy from `.env.example` if needed):
+   ```env
+   EXPO_PUBLIC_API_URL=http://<YOUR_LAN_IP>:5000/api
+   EXPO_PUBLIC_APP_NAME=MyOffice Mobile
+   ```
+   - For **Expo Go on a phone**, use your computer's local Wi-Fi IP (e.g. `http://192.168.1.5:5000/api`).
+   - For **production**, use your deployed Vercel URL (e.g. `https://<your-project>.vercel.app/api`).
 
-## Run the Mobile App
-```bash
-cd mobileapp
-npm install
-npm start
-```
-Then press `a` (Android), `i` (iOS), `w` (Web), or scan the QR code with **Expo Go**.
-
-> Make sure to re-run `npm run db:init` from the project root so the `attendance` table is created in your MySQL / TiDB database.
-
-npx expo start -c
+3. Start the app:
+   ```bash
+   npx expo start
+   ```
